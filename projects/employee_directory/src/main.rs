@@ -1,19 +1,28 @@
-// ===================================================
-// This is the main file for the Employee Directory project:
-// src/main.rs
+/*
+===================================================
+This is the main file for the Employee Directory project:
+src/main.rs
 
-// It includes three functions in addition to the main function
-// which provide a bare bones example of a Rust CLI program
-// that takes a request to add an individual to a company from
-// user input in the format "Add ___ to ___", and stores the
-// company in a HasMap.
+It includes three functions in addition to the main function
+which provide a bare bones example of a Rust CLI program
+that takes a request to add an individual to a company from
+user input in the format "Add ___ to ___", and stores the
+company in a HashMap.
 
-// This is an exercise in becoming familiar with data
-// types, including the primitves & common collections,
-// ownership, mutability, structs & related data, enums
-// & pattern matching, packages, crates & modules, and
-// control flow in Rust.
-// ==================================================
+This is an exercise in becoming familiar with Rust concepts,
+including:
+- data types (primitives, & common collections),
+- ownership,
+- mutability,
+- structs & related data,
+- enums,
+- pattern matching,
+- packages,
+- modules,
+- crates,
+- control flow.
+===================================================
+*/
 use std::collections::HashMap;
 use std::io::{self, Write};
 
@@ -40,7 +49,7 @@ fn add_employee(company: &mut HashMap<String, Vec<String>>, name: String, dept: 
     company.entry(dept).or_default().push(name);
 }
 
-/// Print the company to the console after each request is received
+/// Print the company to the console when List is entered
 fn print_company(company: &HashMap<String, Vec<String>>) {
     // create a mutable vector of just
     // the departments in the company
@@ -50,14 +59,13 @@ fn print_company(company: &HashMap<String, Vec<String>>) {
     depts.sort();
     // cycle through the departments
     for d in depts {
-        // create a mutable copy of the department
-        // using index access on a clone of the company
-        let mut people = company[d].clone();
-        // sort the people so the order is known
-        people.sort();
-        // print them to the console in their department
-        // showing the entire company
-        println!("{d}: {}", people.join(", "));
+        // create a mutable vector of references to the people
+        // in the department by iterating and collecting the references
+        let mut department: Vec<&str> = company[d].iter().map(String::as_str).collect();
+        // sort the department alphabetically
+        department.sort();
+        // print the department only to the console
+        println!("{d}: {}", department.join(", "));
     }
 }
 
@@ -70,10 +78,10 @@ fn main() {
     println!("Type \"Add <name> to <department>\", \"List\", or \"Quit\".");
     // cycle through the following
     loop {
-        // print an indicator
+        // call the print! macro to display the prompt
         print!("> ");
-        // use the standard out process, flush it first, and then
-        //
+        // and then flush standard out so the prompt appears
+        // instead of staying in the buffer
         io::stdout().flush().unwrap();
         // create a new string that is mutable
         // to hold the input of the user
